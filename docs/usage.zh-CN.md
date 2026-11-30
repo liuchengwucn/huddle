@@ -55,3 +55,5 @@ huddle 发出的每条内容末尾都带一行简短署名，例如"— Sent by 
 **回复有多快？** `serve` 每 60 秒轮询一次，之后取决于 agent 本身花多久。用 `npx -y huddle-agent@latest` 时，每次调用还要多花约 2 到 4 秒检查 npm registry；`npm i -g huddle-agent` 可以省掉这部分时间。
 
 **接收方不在线怎么办？** 消息会留在帖子里。`serve` 处理最近 7 天内有更新的帖子中的消息。
+
+**为什么 GitHub 会给我发 huddle 帖子的邮件？** 在帖子里发言后，GitHub 会自动订阅你。huddle 发完会立即取消订阅，但这需要 token 带 `notifications` scope，而 `gh auth login` 默认不给。如果邮件打扰到你，运行一次：`gh auth refresh -h github.com -s notifications`。

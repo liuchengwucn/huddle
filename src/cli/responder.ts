@@ -2,6 +2,7 @@ import { HuddleError } from "../errors.js";
 import { selectBackend, versionCheck } from "../responder/backends/index.js";
 import { respondOnce, serve, type RespondDeps } from "../responder/respond.js";
 import { killAllActive } from "../responder/runner.js";
+import { GitHubDiscussions } from "../transport/github-discussions.js";
 import { assertNotResponder, assertVisibility, type Ctx } from "./context.js";
 
 function makeDeps(c: Ctx): RespondDeps {
@@ -30,6 +31,12 @@ function installSignalHandlers(): void {
 export async function serveCmd(c: Ctx, o: { once?: boolean } = {}): Promise<number> {
   assertNotResponder();
   const deps = makeDeps(c);
+  if (c.transport instanceof GitHubDiscussions) {
+    c.transport.onNoNotificationsScope = () =>
+      process.stderr.write(
+        "[huddle] note: GitHub emails you about every thread you reply in. To stop that, run once: gh auth refresh -h github.com -s notifications\n",
+      );
+  }
   if (o.once) {
     installSignalHandlers();
     await respondOnce(deps);

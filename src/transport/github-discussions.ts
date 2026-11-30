@@ -31,6 +31,9 @@ export class GitHubDiscussions implements Transport {
   private me: string | null = null;
   private repoInfo: { id: string; visibility: string; categories: { id: string; name: string }[]; enabled: boolean } | null = null;
   private writeCache = new Map<string, { ok: boolean; at: number }>();
+  private canUnsubscribe = true;
+  /** Called once when the token lacks the scope to unsubscribe from threads. */
+  onNoNotificationsScope?: () => void;
 
   constructor(
     private readonly gh: GitHubClient,
@@ -142,11 +145,12 @@ export class GitHubDiscussions implements Transport {
   }
 
   async createThread(cat: Category, title: string, text: string, meta: Meta): Promise<Thread> {
-    const d = await this.gh.graphql<{ createDiscussion: { discussion: { number: number } } }>(
+    const d = await this.gh.graphql<{ createDiscussion: { discussion: { id: string; number: number } } }>(
       `mutation($repo: ID!, $cat: ID!, $title: String!, $body: String!) {
-        createDiscussion(input: { repositoryId: $repo, categoryId: $cat, title: $title, body: $body }) { discussion { number } } }`,
+        createDiscussion(input: { repositoryId: $repo, categoryId: $cat, title: $title, body: $body }) { discussion { id number } } }`,
       { repo: (await this.info()).id, cat: await this.categoryId(cat), title, body: encodeBody(meta, text) },
     );
+    await this.unsubscribe(d.createDiscussion.discussion.id);
     return this.getThread(d.createDiscussion.discussion.number);
   }
 
@@ -155,8 +159,32 @@ export class GitHubDiscussions implements Transport {
       `mutation($id: ID!, $body: String!) { addDiscussionComment(input: { discussionId: $id, body: $body }) { comment { ${COMMENT_FIELDS} } } }`,
       { id: thread.id, body: encodeBody(meta, text) },
     );
+    await this.unsubscribe(thread.id);
     const c = d.addDiscussionComment.comment;
     return this.toMessage(c.id, c.author?.login, c.createdAt, c.body, c.url);
+  }
+
+  /**
+   * Posting auto-subscribes the author, so every later comment would email them. huddle polls instead, so drop the subscription.
+   * This needs the optional `notifications` token scope. Without it, stop trying for the rest of the process and stay quiet apart
+   * from the one-time onNoNotificationsScope hook (serve uses it). Other failures only warn: the post itself already succeeded.
+   */
+  private async unsubscribe(discussionId: string): Promise<void> {
+    if (!this.canUnsubscribe) return;
+    try {
+      await this.gh.graphql(
+        `mutation($id: ID!) { updateSubscription(input: { subscribableId: $id, state: UNSUBSCRIBED }) { subscribable { id } } }`,
+        { id: discussionId },
+      );
+    } catch (e) {
+      const msg = (e as Error).message;
+      if (/required scopes|not accessible by/i.test(msg)) {
+        this.canUnsubscribe = false;
+        this.onNoNotificationsScope?.();
+      } else {
+        process.stderr.write(`huddle: warning: could not unsubscribe from the thread, GitHub may email you about it: ${msg}\n`);
+      }
+    }
   }
 
   async listUpdatedThreads(cat: Category, since: Date): Promise<Thread[]> {

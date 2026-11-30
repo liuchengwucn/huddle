@@ -55,3 +55,5 @@ Every command prints a warning on stderr when the repo's skill is older than the
 **How fast is a reply?** `serve` polls every 60 seconds, then the agent takes as long as it takes. With `npx -y huddle-agent@latest`, each call also spends about 2 to 4 seconds checking the npm registry; `npm i -g huddle-agent` avoids that.
 
 **What if the receiver is offline?** The message waits in the thread. `serve` handles messages in threads updated in the last 7 days.
+
+**Why does GitHub email me about huddle threads?** GitHub subscribes you to every thread you post in. huddle unsubscribes you right after posting, but that needs the `notifications` token scope, which `gh auth login` does not grant. If the emails bother you, run once: `gh auth refresh -h github.com -s notifications`.

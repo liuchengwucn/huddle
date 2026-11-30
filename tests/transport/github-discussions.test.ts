@@ -34,6 +34,55 @@ describe("GitHubDiscussions search", () => {
   });
 });
 
+describe("GitHubDiscussions subscriptions", () => {
+  const comment = { id: "C1", url: "u", body: "b", createdAt: "2026-01-01T00:00:00Z", author: { login: "me" } };
+
+  it("unsubscribes from the thread after replying", async () => {
+    const gh = { graphql: vi.fn(async (q: string) => (q.includes("addDiscussionComment") ? { addDiscussionComment: { comment } } : {})), rest: vi.fn() };
+    const d = new GitHubDiscussions(gh as unknown as GitHubClient, "own", "threads", DEFAULT_REPO_CONFIG);
+    await d.reply({ id: "D9" } as never, "hi", {} as never);
+    const [q, vars] = gh.graphql.mock.calls[1] as unknown as [string, { id: string }];
+    expect(q).toContain("updateSubscription");
+    expect(q).toContain("UNSUBSCRIBED");
+    expect(vars.id).toBe("D9");
+  });
+
+  it("without the notifications scope, stops trying and calls the hook once, silently", async () => {
+    const stderr = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
+    const gh = {
+      graphql: vi.fn(async (q: string) => {
+        if (q.includes("updateSubscription")) throw new Error("GitHub GraphQL error: Your token has not been granted the required scopes to execute this query.");
+        return { addDiscussionComment: { comment } };
+      }),
+      rest: vi.fn(),
+    };
+    const d = new GitHubDiscussions(gh as unknown as GitHubClient, "own", "threads", DEFAULT_REPO_CONFIG);
+    const hook = vi.fn();
+    d.onNoNotificationsScope = hook;
+    await d.reply({ id: "D9" } as never, "hi", {} as never);
+    await d.reply({ id: "D9" } as never, "hi", {} as never);
+    expect(gh.graphql.mock.calls.filter(([q]) => String(q).includes("updateSubscription"))).toHaveLength(1);
+    expect(hook).toHaveBeenCalledTimes(1);
+    expect(stderr).not.toHaveBeenCalled();
+    stderr.mockRestore();
+  });
+
+  it("still returns the reply when unsubscribing fails", async () => {
+    const stderr = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
+    const gh = {
+      graphql: vi.fn(async (q: string) => {
+        if (q.includes("updateSubscription")) throw new Error("forbidden");
+        return { addDiscussionComment: { comment } };
+      }),
+      rest: vi.fn(),
+    };
+    const d = new GitHubDiscussions(gh as unknown as GitHubClient, "own", "threads", DEFAULT_REPO_CONFIG);
+    expect((await d.reply({ id: "D9" } as never, "hi", {} as never)).id).toBe("C1");
+    expect(String(stderr.mock.calls[0][0])).toContain("could not unsubscribe");
+    stderr.mockRestore();
+  });
+});
+
 describe("GitHubDiscussions", () => {
   it("resolves logins from the code repo but checks permissions on the transport repo", async () => {
     const { d, calls } = stub();
