@@ -75,10 +75,16 @@ const SAFE_SESSION_ID = /^[A-Za-z0-9_-]{1,200}$/;
 /** The session id is passed to the backend as a command-line argument, so only a conservative character set is accepted and it must not start with -. */
 export const isSafeSessionId = (id: string): boolean => SAFE_SESSION_ID.test(id) && !id.startsWith("-");
 
+/**
+ * The thread's latest session, if it belongs to the current backend.
+ * A continuation prompt carries only the new messages, so resuming an older session of this backend after rounds
+ * answered by another backend would leave those rounds out; a fresh run with the whole thread is used instead.
+ */
 export function findResumableSession(entries: AuditEntry[], threadId: string, backend: string): string | null {
   for (let i = entries.length - 1; i >= 0; i--) {
     const e = entries[i];
-    if (e.threadId === threadId && e.backend === backend && e.sessionId) return isSafeSessionId(e.sessionId) ? e.sessionId : null;
+    if (e.threadId !== threadId || !e.sessionId) continue;
+    return e.backend === backend && isSafeSessionId(e.sessionId) ? e.sessionId : null;
   }
   return null;
 }

@@ -28,11 +28,19 @@ describe("audit", () => {
     expect(hourlyInvocations(es, now)).toBe(1);
   });
 
-  it("finds latest session per thread and backend", () => {
-    const es = [entry({ sessionId: "S1" }), entry({ sessionId: null }), entry({ threadId: "T2", sessionId: "X" }), entry({ backend: "codex", sessionId: "C" })];
+  it("finds the thread's latest session", () => {
+    const es = [entry({ sessionId: "S0" }), entry({ sessionId: "S1" }), entry({ sessionId: null }), entry({ threadId: "T2", sessionId: "X" })];
     expect(findResumableSession(es, "T1", "claude")).toBe("S1");
-    expect(findResumableSession(es, "T1", "codex")).toBe("C");
+    expect(findResumableSession(es, "T2", "claude")).toBe("X");
     expect(findResumableSession(es, "T3", "claude")).toBeNull();
+  });
+
+  it("does not resume an older session after the backend changed", () => {
+    // claude → codex: the latest session is codex's, so claude starts fresh instead of resuming S1, which lacks codex's rounds.
+    const es = [entry({ sessionId: "S1" }), entry({ backend: "codex", sessionId: "C" }), entry({ backend: "codex", sessionId: null })];
+    expect(findResumableSession(es, "T1", "codex")).toBe("C");
+    expect(findResumableSession(es, "T1", "claude")).toBeNull();
+    expect(findResumableSession(es, "T1", "antigravity")).toBeNull();
   });
 
   it("reports whether the last agent attempt was discarded", () => {
