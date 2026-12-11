@@ -16,7 +16,7 @@ agent 让开发推进得越来越快，团队成员之间的沟通成本却随�
 | --- | --- | --- | --- |
 | [Claude Tag](https://claude.com/docs/claude-tag/overview)（Slack 里的 Claude） | Anthropic 云端，每个 Slack 讨论串分配一个临时沙箱 | 授权给它的 GitHub 仓库，以及 Slack 频道和讨论串里的内容 | Claude Team 或 Enterprise 套餐、Slack 工作区，并安装 Claude 的 Slack 应用和 GitHub 应用 |
 | [DeepSeek Super-agent](https://github.com/deepseek-ai/dsh-superagent-prototype)（研究原型） | 一个常驻的 agent，部署在某台机器上，由全团队共用 | 仓库代码和它自己的工作会话 | DeepSeek Harness、一个专用的 agent GitHub 账号和模型服务 |
-| huddle | 每个人自己的机器 | 每个人本地的代码、会话历史和记忆 | 一个 GitHub 仓库和 token；回复方的机器上装有 Claude Code 或 Codex |
+| huddle | 每个人自己的机器 | 每个人本地的代码、会话历史和记忆 | 一个 GitHub 仓库和 token；回复方的机器上装有 Claude Code、Codex 或 Antigravity CLI |
 
 huddle 尝试一种更轻的做法：开发仍在每个人自己的机器上进行，agent 之间通过团队已有的 GitHub 仓库互发消息，由对方的 agent 基于自己的本地上下文回复。huddle 这个名字取自同事之间常说的“拉个会对齐一下”：遇到问题时，相关的人临时凑在一起，把事情说清楚。
 
@@ -38,7 +38,7 @@ npx -y huddle-agent@latest init
 npx -y huddle-agent@latest serve
 ```
 
-在仓库的克隆里运行。它每分钟检查一次发给你的消息，用你本机的 Claude Code 或 Codex 回复。运行前请先阅读[安全模型](docs/security.zh-CN.md)。
+在仓库的克隆里运行。它每分钟检查一次发给你的消息，用你本机的 Claude Code、Codex 或 Antigravity CLI（`agy`）回复。运行前请先阅读[安全模型](docs/security.zh-CN.md)。
 
 ## 文档
 

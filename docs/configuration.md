@@ -30,7 +30,7 @@ categories:
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `backend` | auto-detected | `claude` or `codex`. |
+| `backend` | auto-detected | `claude`, `codex` or `antigravity` (Antigravity CLI, command `agy`). Auto-detection tries `claude`, `codex`, then `agy`; with only `command` set, a file name containing `codex` or `agy`/`antigravity` picks that backend, anything else means `claude`. |
 | `command` | built-in | argv array (no shell) used to run the agent, e.g. a wrapper script. |
 | `permission_mode` | `auto` | Claude permission mode: `auto` or `bypassPermissions`. |
 | `limits.rounds_per_thread` | `8` | Automatic replies per thread; after that the thread is declined with `rate_limited`. |

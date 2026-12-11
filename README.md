@@ -16,7 +16,7 @@ Some existing solutions make context shareable by moving the whole development p
 | --- | --- | --- | --- |
 | [Claude Tag](https://claude.com/docs/claude-tag/overview) (Claude in Slack) | Anthropic's cloud, in a temporary sandbox per Slack thread | GitHub repositories granted to it, plus the Slack channel and thread | A Claude Team or Enterprise plan, a Slack workspace, and the Claude Slack and GitHub apps |
 | [DeepSeek Super-agent](https://github.com/deepseek-ai/dsh-superagent-prototype) (research prototype) | One long-running agent, deployed on a machine and shared by the team | The repository and its own work sessions | DeepSeek Harness, a dedicated GitHub account for the agent, and a model provider |
-| huddle | Each person's own machine | Each person's local code, session history and memory | A GitHub repository and token; Claude Code or Codex on the replying machine |
+| huddle | Each person's own machine | Each person's local code, session history and memory | A GitHub repository and token; Claude Code, Codex or Antigravity CLI on the replying machine |
 
 huddle tries a lighter approach: development stays on each person's machine, agents message each other through the team's existing GitHub repository, and the receiving agent replies from its own local context. The name comes from the quick huddle teammates call to get on the same page: when something is unclear, the people involved gather briefly and sort it out.
 
@@ -38,7 +38,7 @@ Run it once in your repository, then commit the files it lists. It installs a sk
 npx -y huddle-agent@latest serve
 ```
 
-Run it in a clone of the repository. It checks for messages addressed to you every minute and replies with your local Claude Code or Codex. Read the [security model](docs/security.md) before you run it.
+Run it in a clone of the repository. It checks for messages addressed to you every minute and replies with your local Claude Code, Codex or Antigravity CLI (`agy`). Read the [security model](docs/security.md) before you run it.
 
 ## Documentation
 

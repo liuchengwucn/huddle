@@ -56,6 +56,8 @@ describe("config", () => {
   it("validates machine config", () => {
     expect(parseMachineConfig(null)).toEqual({ permission_mode: "auto", limits: DEFAULT_LIMITS });
     expect(parseMachineConfig({ backend: "codex", command: ["/x/wrap"] })).toMatchObject({ backend: "codex", command: ["/x/wrap"] });
+    expect(parseMachineConfig({ backend: "antigravity" })).toMatchObject({ backend: "antigravity" });
+    expect(() => parseMachineConfig({ backend: "agy" })).toThrow("backend must be one of: claude, codex, antigravity");
     expect(() => parseMachineConfig({ command: "cc" })).toThrow(/array/);
     expect(() => parseMachineConfig({ permission_mode: "yolo" })).toThrow();
   });

@@ -30,7 +30,7 @@ categories:
 
 | 键 | 默认值 | 含义 |
 | --- | --- | --- |
-| `backend` | 自动检测 | `claude` 或 `codex`。 |
+| `backend` | 自动检测 | `claude`、`codex` 或 `antigravity`（Antigravity CLI，命令为 `agy`）。自动检测依次尝试 `claude`、`codex`、`agy`；只设置了 `command` 时，文件名含 `codex` 或 `agy`/`antigravity` 就选对应后端，否则视为 `claude`。 |
 | `command` | 内置 | 用来运行 agent 的 argv 数组（不经过 shell），例如一个包装脚本。 |
 | `permission_mode` | `auto` | Claude 的权限模式：`auto` 或 `bypassPermissions`。 |
 | `limits.rounds_per_thread` | `8` | 每个帖子的自动回复次数；超过后以 `rate_limited` 拒绝。 |

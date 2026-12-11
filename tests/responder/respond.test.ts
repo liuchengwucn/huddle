@@ -5,6 +5,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_LIMITS, DEFAULT_REPO_CONFIG, type Limits, type MachineConfig } from "../../src/config.js";
 import { appendAudit, readRecentAudit } from "../../src/core/audit.js";
+import { antigravityBackend } from "../../src/responder/backends/antigravity.js";
 import { claudeBackend } from "../../src/responder/backends/claude.js";
 import { MARKER } from "../../src/responder/prompt.js";
 import { PublicRepoError } from "../../src/errors.js";
@@ -62,6 +63,25 @@ describe("respondOnce", () => {
     expect(audit.at(-1)).toMatchObject({ postedType: "reply", sessionId: "S1", invokedAgent: true });
     await respondOnce(deps);
     expect(calls.length).toBe(1); // already replied; no repeat
+  });
+
+  it("writes the backend's stdin encoding but audits the raw prompt (antigravity)", async () => {
+    const { t, deps, calls, dir, setScript } = setup();
+    deps.backend = antigravityBackend(deps.machine);
+    const th = await sendAlice(t);
+    const ev = (e: object) => JSON.stringify(e);
+    setScript(() => ({
+      exitCode: 0, stderr: "", timedOut: false, truncated: false, durationMs: 5,
+      stdout: [ev({ event: "init", conversation_id: "G1" }), ev({ event: "result", result: { conversation_id: "G1", status: "SUCCESS", structured_output: replyOut() } })].join("\n"),
+    }));
+    await respondOnce(deps);
+    const sent = JSON.parse(calls[0].stdin);
+    expect(sent.event).toBe("user");
+    expect(sent.message.content.startsWith(MARKER)).toBe(true);
+    expect((await t.getThread(th.number)).messages[1].body).toContain("Replied automatically by alice's agent (antigravity)");
+    const audit = await readRecentAudit(1, new Date(), dir);
+    expect(audit.at(-1)).toMatchObject({ postedType: "reply", sessionId: "G1", backend: "antigravity" });
+    expect(audit.at(-1)!.prompt!.startsWith(MARKER)).toBe(true);
   });
 
   it("turns low confidence into decline and redacts secrets", async () => {

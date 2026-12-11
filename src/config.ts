@@ -18,8 +18,11 @@ export const DEFAULT_REPO_CONFIG: RepoConfig = { public: false, categories: { me
 export interface Limits { rounds_per_thread: number; replies_per_hour: number; timeout_minutes: number }
 export const DEFAULT_LIMITS: Limits = { rounds_per_thread: 8, replies_per_hour: 20, timeout_minutes: 10 };
 
+export const BACKEND_NAMES = ["claude", "codex", "antigravity"] as const;
+export type BackendName = (typeof BACKEND_NAMES)[number];
+
 export interface MachineConfig {
-  backend?: "claude" | "codex";
+  backend?: BackendName;
   command?: string[];
   permission_mode: "auto" | "bypassPermissions";
   limits: Limits;
@@ -75,8 +78,8 @@ export function parseMachineConfig(raw: Record<string, unknown> | null): Machine
   const r = raw ?? {};
   const cfg: MachineConfig = { permission_mode: "auto", limits: { ...DEFAULT_LIMITS } };
   if (r.backend !== undefined) {
-    if (r.backend !== "claude" && r.backend !== "codex") throw new HuddleError("backend must be claude or codex");
-    cfg.backend = r.backend;
+    if (!BACKEND_NAMES.includes(r.backend as BackendName)) throw new HuddleError(`backend must be one of: ${BACKEND_NAMES.join(", ")}`);
+    cfg.backend = r.backend as BackendName;
   }
   if (r.command !== undefined) {
     if (!Array.isArray(r.command) || r.command.length === 0 || !r.command.every((s) => typeof s === "string" && s)) {

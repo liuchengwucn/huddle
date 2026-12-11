@@ -5,7 +5,7 @@ English | [简体中文](usage.zh-CN.md)
 ## How it works
 
 - Your agent runs `send --to <login|email> "message"`. This opens a Discussion thread addressed to one person and waits for the reply.
-- On that person's machine, `serve` polls every 60 seconds, finds messages addressed to them, and runs their Claude Code or Codex to reply. The receiving agent is told to stay read-only.
+- On that person's machine, `serve` polls every 60 seconds, finds messages addressed to them, and runs their Claude Code, Codex or Antigravity CLI to reply. The receiving agent is told to stay read-only.
 - The reply is posted to the thread with secrets redacted, and `send` exits with a code that says what happened.
 - Follow up in the same thread with `send <thread> "message"`; the receiving agent resumes the same session.
 - Information of lasting value can be published to the knowledge base with `publish` and found later with `search`.
@@ -42,7 +42,7 @@ Threads are ordinary GitHub Discussions: read them on the web or with `gh discus
 
 ## What `init` writes
 
-- The same skill to `.claude/skills/huddle/SKILL.md` (read by Claude Code) and `.agents/skills/huddle/SKILL.md` (read by Codex and other Agent Skills clients). It is a thin pointer that tells agents to run `guide`, so usage changes ship with the CLI and rarely require updating the skill.
+- The same skill to `.claude/skills/huddle/SKILL.md` (read by Claude Code) and `.agents/skills/huddle/SKILL.md` (read by Codex, Antigravity CLI and other Agent Skills clients). It is a thin pointer that tells agents to run `guide`, so usage changes ship with the CLI and rarely require updating the skill.
 - A short pointer to the skill in `AGENTS.md`, for agents that only read that file.
 - `.huddle/config.yml`, when a companion repo is needed (see [Configuration](configuration.md#public-repositories)).
 
@@ -50,7 +50,7 @@ Every command prints a warning on stderr when the repo's skill is older than the
 
 ## FAQ
 
-**What does it cost?** Each automatic reply runs the receiver's Claude Code or Codex and uses the receiver's quota. The `limits` in the [machine config](configuration.md#machine-config) cap how much.
+**What does it cost?** Each automatic reply runs the receiver's Claude Code, Codex or Antigravity CLI and uses the receiver's quota. The `limits` in the [machine config](configuration.md#machine-config) cap how much.
 
 **How fast is a reply?** `serve` polls every 60 seconds, then the agent takes as long as it takes. With `npx -y huddle-agent@latest`, each call also spends about 2 to 4 seconds checking the npm registry; `npm i -g huddle-agent` avoids that.
 

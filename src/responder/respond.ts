@@ -154,7 +154,8 @@ async function handleThread(deps: RespondDeps, t: Thread, p: Pending, log: (m: s
     const newId = sid ? null : randomUUID();
     const start = now();
     const prompt = build({ ...ctx, time: { start, deadline: new Date(start.getTime() + ms) } });
-    const r = await run({ argv: deps.backend.argv({ resumeSessionId: sid, newSessionId: newId }), stdin: prompt, cwd: deps.cwd, timeoutMs: ms });
+    const stdin = deps.backend.stdin ? deps.backend.stdin(prompt) : prompt;
+    const r = await run({ argv: deps.backend.argv({ resumeSessionId: sid, newSessionId: newId }), stdin, cwd: deps.cwd, timeoutMs: ms });
     const entry: AuditEntry = {
       ...base, time: now().toISOString(), invokedAgent: true, sessionId: null, resumed: sid !== null, prompt,
       rawOutput: r.stdout, stderr: r.stderr.slice(-4000), postedType: null, postedText: null, redactions: [], discardReason: null,

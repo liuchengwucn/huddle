@@ -54,6 +54,7 @@ The sender's agent can usually read the committed code itself. What only you can
 - This project's session history and memory (only their locations are given; explore the exact directory names and file formats yourself):
   - Claude Code: the subdirectory of ~/.claude/projects/ that corresponds to the current working directory (its name is derived from the absolute path of the working directory); memory is in the memory/ subdirectory inside it.
   - Codex: under ~/.codex/ (session files may be compressed; use the cwd recorded in each session to select the sessions for this project).
+  - Antigravity (agy): the SQLite database ~/.gemini/antigravity-cli/conversation_summaries.db; its full-text table conversations_fts holds each conversation's text (user_body, agent_body) with its workspace, and conversation_summaries maps conversation ids to workspace_uris and titles. The index may lag behind the newest conversations, whose per-conversation files under conversations/ are protobuf-encoded.
   - Unless the message is only about what the current code does, search them for its key terms (identifiers, file names, error text) before replying. Decisions, rejected approaches, pitfalls and work in progress are usually recorded only there. If you searched and found nothing relevant, say so in one line.
   - Skip any session whose first user message starts with ${MARKER}: those are earlier replies sent on behalf of ${c.owner} to colleagues, not ${c.owner}'s own work records.
 - When necessary you may run query commands, including ssh to remote machines.`;

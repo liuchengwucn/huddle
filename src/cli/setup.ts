@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import YAML from "yaml";
 import { findRepoRoot, loadMachineConfig, loadRepoConfig, type RepoConfig } from "../config.js";
-import { selectBackend, versionCheck } from "../responder/backends/index.js";
+import { IDENTITY, selectBackend, versionCheck } from "../responder/backends/index.js";
 import { GitHubClient, envToken } from "../transport/github-client.js";
 import { HuddleError, PublicRepoError } from "../errors.js";
 import { assertVisibility, buildTransport } from "./context.js";
@@ -261,8 +261,9 @@ export async function init(opts: { repo?: string }): Promise<number> {
   try {
     const backend = selectBackend(await loadMachineConfig());
     const v = versionCheck(backend);
-    check(v.ok, `Backend ${backend.name}: ${backend.command.join(" ")} --version → ${v.output.split("\n")[0].slice(0, 80)}`,
-      `The output does not mention ${backend.name === "claude" ? "Claude Code" : "codex"}. command may point at a different program (e.g. a shell function cc resolves to the C compiler in a non-interactive environment); write an executable wrapper script and set command.`);
+    const id = IDENTITY[backend.name];
+    check(v.ok, `Backend ${backend.name}: ${backend.command.join(" ")} ${id.args.join(" ")} → ${v.output.split("\n")[0].slice(0, 80)}`,
+      `The output does not mention ${id.expected}. command may point at a different program (e.g. a shell function cc resolves to the C compiler in a non-interactive environment); write an executable wrapper script and set command.`);
   } catch (e) {
     check(false, "Backend command", (e as Error).message);
   }
